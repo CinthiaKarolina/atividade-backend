@@ -1,0 +1,22 @@
+{
+  "name": "backend---2026",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
+  "scripts": {
+  "start": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CinthiaKarolina/atividade-backend.git"
+  },
+  "author": "Cinthia",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/CinthiaKarolina/atividade-backend/issues"
+  },
+  "homepage": "https://github.com/CinthiaKarolina/atividade-backend#readme",
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}
