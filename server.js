@@ -1,18 +1,76 @@
 import express from 'express'
+import cors from 'cors'
+import sqlite3 from 'sqlite3'
 
 const app = express()
 const PORT = 3333
 
-
+// Middleware
 app.use(express.json())
+app.use(cors())
 
+// Database Setup
+const db = new sqlite3.Database('produtos.db', (err) => {
+  if (err) {
+    console.error('Erro ao conectar ao banco de dados:', err.message)
+  } else {
+    console.log('Conectado ao banco de dados SQLite.')
+    createTable()
+  }
+})
 
-app.get('/', (request, response) => {
-  return response.json({
-    message: "Hello World. Estou utilizando IA"
+function createTable() {
+  const query = `
+    CREATE TABLE IF NOT EXISTS produtosCinthia (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      nome TEXT NOT NULL,
+      preco REAL NOT NULL,
+      descricao TEXT NOT NULL
+    )
+  `
+  db.run(query, (err) => {
+    if (err) {
+      console.error('Erro ao criar tabela:', err.message)
+    } else {
+      console.log('Tabela produtosCinthia pronta.')
+    }
+  })
+}
+
+// Routes
+
+// GET /products - List all products (excluding ID)
+app.get('/products', (request, response) => {
+  const query = 'SELECT nome, preco, descricao FROM produtosCinthia'
+  db.all(query, [], (err, rows) => {
+    if (err) {
+      return response.status(500).json({ error: err.message })
+    }
+    return response.json(rows)
   })
 })
 
+// POST /products - Create a new product
+app.post('/products', (request, response) => {
+  const { nome, preco, descricao } = request.body
+
+  if (!nome || !preco || !descricao) {
+    return response.status(400).json({ error: 'Nome, preço e descrição são obrigatórios.' })
+  }
+
+  const query = 'INSERT INTO produtosCinthia (nome, preco, descricao) VALUES (?, ?, ?)'
+  const params = [nome, preco, descricao]
+
+  db.run(query, params, function (err) {
+    if (err) {
+      return response.status(500).json({ error: err.message })
+    }
+    return response.status(201).json({
+      message: 'Produto salvo com sucesso!',
+      id: this.lastID
+    })
+  })
+})
 
 app.listen(PORT, () => {
   console.log(`Servidor rodando em http://localhost:${PORT}`)
